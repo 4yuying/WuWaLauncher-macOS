@@ -1,88 +1,106 @@
-# 鳴潮啟動器 · WuWaLauncher for macOS
+# WuWaLauncher for macOS
 
-用原本的 Dock 圖示開啟《鳴潮》，讓 Mac 在遊戲期間暫時切換顯示模式，並在遊戲位於前景時降低 Opera GX 分頁的排程優先權。退出遊戲後，啟動器會還原設定。想保留原解析度，可以手動選「目前」。
+**English** · [繁體中文](README.zh-TW.md)
 
-[安裝](#安裝) · [如何優化](#如何優化) · [停用與還原](#停用與還原) · [測試數據](docs/benchmark.csv)
+WuWaLauncher is a native macOS launcher for **Wuthering Waves**. Keep the game's original Dock icon, switch display modes for a session, and give Opera GX tabs a lower priority while you play. When you quit the game, the launcher restores your settings.
+
+To keep your current resolution, start the launcher manually and choose **Current** (`目前`). The app uses Traditional Chinese. This guide pairs its labels with English translations.
+
+[Install](#install) · [Choose a display mode](#choose-a-display-mode) · [How it works](#how-it-works) · [Restore settings](#restore-settings) · [Benchmark data](docs/benchmark.csv)
 
 ## Before / After
 
-![電池供電、遊戲輸出 2048 × 1280 下的兩組短測。調整 Opera GX 前後平均為 45.03 和 53.57 FPS，垂直同步開關兩輪平均為 49.72 和 58.43 FPS。](docs/before-after.svg)
+![Average combat FPS on battery at 2048 × 1280. Lowering Opera GX tab priority coincided with a change from 45.03 to 53.57 FPS. In a separate comparison, the game averaged 49.72 FPS with VSync on and 58.43 with it off.](docs/before-after.en.svg)
 
-| 比較項目 | Before | After | 平均 FPS 差值 |
+| Change | Before · Avg FPS | After · Avg FPS | Difference |
 | --- | ---: | ---: | ---: |
-| 啟動器調整 Opera GX 分頁優先權 | 一般 · 45.03 | 降低 · 53.57 | +8.54 |
-| 遊戲內垂直同步（VSync） | 開啟 · 49.72 | 關閉 · 58.43 | +8.71 |
+| Opera GX tab priority · launcher setting | Normal · 45.03 | Lower · 53.57 | +8.54 FPS |
+| VSync · in-game setting | On · 49.72 | Off · 58.43 | +8.71 FPS |
 
-**兩組差值不能相加。** 第一組調整後的約 25 秒來自第二組開啟垂直同步那一輪的前段。兩組都用了「流暢」模式，沒有原解析度下完全停用啟動器的對照。第一組兩輪的起始溫度與戰鬥動作也未完全對齊，無法單獨量出排程調整的效果。
+**The samples overlap, so the two FPS differences cannot be added.** The 25-second sample with lower tab priority came from the start of the VSync-on run. Starting temperatures and combat actions varied between the two Opera GX runs, so the effect of tab priority alone is uncertain.
 
-### 打王時，差距出現在哪一段？
+All runs used Smooth mode. There was no baseline at the original resolution with the launcher disabled.
 
-在終焉矩陣挑戰 Lv. 100 飛廉之猩時，兩次開場都接近 60 FPS。差距集中在特效密集的片段和後段。**垂直同步由玩家另行調整**，這兩輪都開了 Opera GX 優先權調整。
+### Where did the frame rate drop?
 
-| 戰鬥片段 | VSync 開 · 平均 FPS | VSync 關 · 平均 FPS |
+Both runs against the level 100 Feilian Beringal started near 60 FPS. The gap widened during heavy visual effects and was largest in the final 13 seconds. **The player changed VSync in the game.** The launcher lowered Opera GX tab priority in both runs.
+
+| Fight segment | VSync on · Avg FPS | VSync off · Avg FPS |
 | --- | ---: | ---: |
-| 開場約 15 秒 | 59.41 | 59.54 |
-| 特效高峰附近約 5 秒 | 48.77 | 56.12 |
-| 後段約 13 秒 | 39.39 | 58.07 |
-| **整段約 34 秒** | **49.72** | **58.43** |
+| Opening · ~15 s | 59.41 | 59.54 |
+| Heavy effects · ~5 s | 48.77 | 56.12 |
+| Final stretch · ~13 s | 39.39 | 58.07 |
+| **Full sample · ~34 s** | **49.72** | **58.43** |
 
-- **測試環境**　13 吋 MacBook Air，M5、10 核心 GPU、16 GB、內建 60 Hz 螢幕，macOS 26.7.3。《鳴潮》國際版 3.8.0，電池供電。測試時使用啟動器 1.2，這裡提供的 1.4 加入了自動啟動功能。
-- **畫面設定**　全螢幕、60 FPS 上限、遊戲輸出 2048 × 1280。垂直同步兩輪的 MetalFX 空間升頻輸入均為 1436 × 896。兩輪都開著自動畫質調整，陰影起始設為 3，結束後讀到的陰影品質分別為 1 和 3。不能假設每一幀的實際畫質相同。
-- **計算方式**　取 Metal 紀錄的累積幀數差除以經過秒數。開啟同步為 1,692 ÷ 34.033，關閉為 1,975 ÷ 33.800。整段是各分段的合計，請勿重複計算。[CSV](docs/benchmark.csv) 保留秒數與幀數差，方便重算。
-- **限制**　每個條件只測一次。逐幀紀錄有缺漏，無法可靠估算 1% low。這些片段無法證明長時間穩定 60 FPS，也無法判定充電和掉幀的因果關係。
+### Test conditions and limits
 
-## 安裝
+- **Hardware and software.** A 13-inch M5 MacBook Air with a 10-core GPU, 16 GB of memory, and a built-in 60 Hz display ran on battery power. The tests used macOS 26.7.3, Wuthering Waves 3.8.0 (global client), and WuWaLauncher 1.2. Version 1.4 in this repository adds automatic activation.
+- **Graphics.** The game ran full screen at 2048 × 1280 with a 60 FPS cap. Both VSync runs used a 1436 × 896 input for MetalFX spatial upscaling. Automatic quality adjustment was on. Shadow quality started at 3 in both runs and ended at 1 with VSync on and 3 with it off. Actual image quality may have varied.
+- **Measurement.** Average FPS equals the change in Metal's frame counter divided by elapsed seconds. The VSync runs recorded 1,692 frames in 34.033 seconds and 1,975 frames in 33.800 seconds. The [CSV](docs/benchmark.csv) includes both totals and their component segments. Use one or the other to avoid double counting.
+- **Limits.** Each setting was tested once. Gaps in the frame logs make 1% lows unreliable. These short runs cannot establish sustained 60 FPS or show whether charging causes frame drops.
 
-需要 Apple Silicon Mac、Swift 6 編譯器（Xcode 或 Command Line Tools），以及已安裝在 `/Applications/WutheringWaves.app` 的原生國際版遊戲。編譯目標為 macOS 14 以上，目前只在上述 M5 機型測過。首次使用可先以 `xcrun swiftc --version` 確認工具版本。
+## Install
+
+You need an Apple silicon Mac, a Swift 6 compiler from Xcode or Command Line Tools, and the native global client at `/Applications/WutheringWaves.app`. The build targets macOS 14 or later. Testing so far covers only the M5 MacBook Air above.
 
 ```sh
+xcrun swiftc --version
 git clone https://github.com/4yuying/WuWaLauncher-macOS.git
 cd WuWaLauncher-macOS
 ./scripts/build.sh --install
 ```
 
-腳本會在本機編譯 Swift、進行 ad hoc 簽章，並安裝至 `~/Applications/鳴潮啟動器.app`。不需要 sudo，路徑已存在時會停止。只想編譯驗證可執行 `./scripts/build.sh`，產物會留在 `.build/`。專案提供原始碼，沒有預先編譯或公證的安裝包。
+The script compiles the app locally, applies an ad hoc signature, and installs it at `~/Applications/鳴潮啟動器.app`. It needs no `sudo` and stops if the destination already exists. To build without installing, run `./scripts/build.sh`. The result stays in `.build/`. This repository provides source code only. There is no prebuilt or notarized installer.
 
-### 用原本的 Dock 圖示自動套用
+### Use the original Dock icon
+
+To apply the settings automatically when you open Wuthering Waves, run these commands from the project folder.
 
 ```sh
 ./scripts/autostart.sh enable
 ./scripts/autostart.sh status
 ```
 
-啟用後，本次及往後登入時都會載入觀察程式。登入不會自動開啟遊戲。它收到 macOS 的 App 通知後，會比對遊戲路徑和識別碼，再讓啟動器接手同一個遊戲程序。若遊戲已經在執行，啟用時會直接接手。
+The helper starts now and at each login. Logging in leaves the game closed. When you open the game, the helper checks its path and bundle ID, then attaches the launcher to that session. If the game is already running when you enable the helper, it attaches immediately.
 
-自動模式優先選「流暢」，沒有符合的模式就沿用目前顯示設定。它預設開啟 Opera GX 調整、關閉 FPS 顯示。選單列的手把圖示可查看顯示模式和背景調整狀態。若開啟遊戲後圖示沒有出現，可手動打開啟動器接手。
+Automatic mode prefers **Smooth** and keeps the current display mode if Smooth is unavailable. It enables the Opera GX adjustment and leaves the FPS display off. Click the game controller in the menu bar to check the active mode and tab priority. If the icon is missing, open `鳴潮啟動器.app` manually to attach it to the running game.
 
-### 手動選擇本次設定
+## Choose a display mode
 
-先退出遊戲，再從 Finder 打開「鳴潮啟動器」。選好模式和勾選項目後按「啟動」。即使已啟用自動模式，本次也會沿用你的手動選擇。
+Quit the game first. Open `鳴潮啟動器.app` in Finder, select a mode and any options, then click **Launch** (`啟動`) or **Cancel** (`取消`). A manual launch keeps your choices for that session even if automatic mode is enabled.
 
-| 顯示模式 | Retina 桌面像素 | 適用情況 |
+| Mode in the launcher | Retina desktop pixels | When to use it |
 | --- | --- | --- |
-| 目前 | 保留現況 | 想保留原解析度，只調整背景負擔 |
-| 流暢 | 2048 × 1332 | 本文實測組合，遊戲全螢幕輸出為 2048 × 1280 |
-| 戰鬥 | 1920 × 1200 | 願意再降低輸出像素量 |
-| 清晰 | 2560 × 1664 | 希望保留較多細節 |
+| Current · 目前 | Unchanged | Keep your resolution and adjust only background activity. |
+| Smooth · 流暢 | 2048 × 1332 | Match the benchmark setup. Full-screen game output was 2048 × 1280. |
+| Combat · 戰鬥 | 1920 × 1200 | Reduce the number of output pixels further. |
+| Sharp · 清晰 | 2560 × 1664 | Keep more detail. |
 
-只列出有別於目前設定、且系統支援的 2× Retina 60 Hz 模式。外接螢幕、多螢幕或鏡像輸出時會沿用目前設定。切換會影響整個桌面，遊戲可用的高度也可能與桌面不同。
+Changing modes affects the whole desktop. The game may use less vertical space. The launcher offers only supported 2× Retina modes at 60 Hz and skips the mode already in use. With external, multiple, or mirrored displays, it keeps the current settings (`沿用目前顯示設定`).
 
-## 如何優化
+| Checkbox | Meaning | Default |
+| --- | --- | --- |
+| 遊戲在前景時降低 Opera GX 分頁優先權 | Lower Opera GX tab priority while the game is in the foreground | On |
+| 顯示 FPS 並在本機記錄 Metal 效能 | Show FPS and log Metal performance locally | Off |
 
-1. **減少輸出像素。** [主程式](Sources/main.swift) 透過 Core Graphics 以 `.forAppOnly` 暫時切換桌面模式。本機原先遊戲輸出為 2940 × 1846，切到「流暢」後為 2048 × 1280，輸出像素減少約 51.7%。細節可能變柔，這個比例無法換算成 FPS 增幅。若想保持原解析度，請選「目前」。
-2. **讓背景分頁少和遊戲競爭資源。** 遊戲在前景時，輔助程序只調整同一使用者、符合路徑和父程序檢查、一般優先權的 Opera GX 網頁渲染程序。切出遊戲或啟動器結束時，會比對程序啟動時間與路徑，再嘗試還原。不會關閉分頁，也不調整 Discord、瀏覽器主程序、網路或 GPU 程序。若影片播放受影響，可手動取消勾選這項功能。未安裝 Opera GX 時會略過。
-3. **按需量測。** 手動勾選「顯示 FPS 並在本機記錄 Metal 效能」會為當次啟動設定 Metal HUD 和日誌環境變數。紀錄留在本機，CSV 是另外整理的摘要。平時可保持關閉。
-4. **保留原本的開啟方式。** [登入觀察程式](Sources/GameObserver.swift) 使用 `NSWorkspace` 監聽 App 事件，以程序 ID 避免重複啟動。它不會模擬遊戲操作。
+## How it works
 
-啟動器不改遊戲檔案或資料庫，也不調整 FPS 上限、垂直同步、MetalFX 或畫質選項。若要重測，可固定上述設定，分別在遊戲裡開關垂直同步。關閉後若看到畫面撕裂，可以開回去。要評估長時間表現，請固定電源和起始熱狀態、關閉自動畫質調整、交替重跑同一場戰鬥，並分開比較開場與機身升溫後的片段。
+- **Temporary display mode.** The [launcher](Sources/main.swift) uses Core Graphics with `.forAppOnly`. On the test Mac, Smooth mode changed game output from 2940 × 1846 to 2048 × 1280. That is 51.7% fewer output pixels. Fine details can look softer, and the pixel count alone cannot predict the FPS gain.
+- **Background scheduling.** While the game is in front, a helper lowers the priority of eligible Opera GX tab renderers. It checks the user, executable path, parent process, and priority first. When you switch away or quit, it checks the start time and path again before restoring priority. Tabs stay open. Discord and the browser's main, network, and GPU processes are untouched. If video playback suffers, clear the first checkbox. The helper skips this step if Opera GX is absent.
+- **Optional measurements.** The second checkbox enables the Metal HUD and local logging for that launch. The logs stay on your Mac. The benchmark CSV was prepared separately.
+- **Automatic activation.** The [login helper](Sources/GameObserver.swift) listens for app events through `NSWorkspace` and uses process IDs to avoid duplicate launches. It never simulates gameplay input.
 
-## 停用與還原
+The launcher leaves game files, databases, the FPS cap, VSync, MetalFX, and graphics options unchanged. To compare VSync settings, switch VSync in the game and keep other settings fixed. Turn it back on if you notice screen tearing.
 
-- **只停用這一場**　從選單列手把選「本次停用並還原設定」。遊戲會繼續執行。正常退出遊戲也會結束啟動器，由 macOS 解除暫時顯示模式。
-- **停止往後自動套用**　在專案目錄執行 `./scripts/autostart.sh disable`。腳本會卸載登入服務，並將 `~/Library/LaunchAgents/local.wuwa.game-launch.plist` 移至 `~/Library/Application Support/WuWaLauncher/` 下的備份資料夾。已接手的場次需另用選單停用。
-- **解除安裝或更新**　停用自動模式、退出遊戲與啟動器，再把舊版 App 移出 `~/Applications/`。更新時重新執行安裝及所需的啟用指令。
-- **異常中斷**　若背景輔助程序也被強制結束，分頁優先權可能未還原。儲存網頁工作後重新開啟 Opera GX 即可。桌面若未恢復，可在「系統設定」的「顯示器」選回原設定。
+For a longer test, use the same power source and a similar starting temperature. Disable automatic quality adjustment. Repeat the same fight, alternate the settings between runs, and compare the opening with the period after the Mac warms up.
 
-## 專案範圍
+## Restore settings
 
-這是獨立製作的非官方工具，與庫洛遊戲無隸屬關係。僅支援識別碼為 `com.kurogame.wutheringwaves.global` 的 macOS 版《鳴潮》。遊戲需另外取得並連線，啟動器本身不需要網路或第三方套件。此處只收錄程式碼、建置與登入腳本、測試摘要及圖表，未包含遊戲資產或玩家資料。
+- **Stop for this session.** Click the menu bar controller and choose **Disable for this session and restore settings** (`本次停用並還原設定`). The game stays open. Quitting the game normally also closes the launcher, and macOS restores the previous display mode.
+- **Disable automatic activation.** Run `./scripts/autostart.sh disable` from the project folder. It unloads the login helper and moves `~/Library/LaunchAgents/local.wuwa.game-launch.plist` to a backup folder under `~/Library/Application Support/WuWaLauncher/`. Use the menu bar to stop an active session separately.
+- **Uninstall or update.** Disable automatic activation, quit the game and launcher, then move the old app out of `~/Applications/`. To update, run the install command again and re-enable automatic activation if desired.
+- **Recover after a forced quit.** If the priority helper was also forced to quit, save your work and restart Opera GX to reset tab priority. If the desktop did not recover, select the original mode in **System Settings → Displays**.
+
+## Compatibility and privacy
+
+WuWaLauncher is an independent, unofficial project with no affiliation with Kuro Games. It supports only the macOS global client with bundle ID `com.kurogame.wutheringwaves.global`. The game requires a separate installation and an internet connection. The launcher runs offline with no third-party packages. This repository contains no game assets or player data.

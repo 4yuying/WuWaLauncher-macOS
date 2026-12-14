@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="426" viewBox="0 0 1040 426" role="img" aria-labelledby="title desc">
+  <title id="title">Wuthering Waves combat benchmarks</title>
+  <desc id="desc">Average FPS was 45.03 with normal Opera GX tab priority and 53.57 with lower priority. In the second comparison, the game averaged 49.72 FPS with VSync on and 58.43 with it off. Each setting was tested once. The samples overlap.</desc>
+  <rect width="1040" height="426" fill="#111d2c" rx="18"/>
+  <g font-family="Helvetica Neue, Arial, PingFang TC, Noto Sans CJK TC, sans-serif" fill="#edf4fc">
+    <text x="40" y="58" font-size="30" font-weight="700">Average FPS in combat</text>
+    <text x="1000" y="55" font-size="19" text-anchor="end" fill="#bfd0e5">M5 MacBook Air   /   2048 × 1280   /   On battery</text>
+    <path d="M40 81H1000 M40 237H1000 M40 361H1000" stroke="#33465c"/>
+    <g font-size="17" fill="#b6c6d9" text-anchor="middle">
+      <text x="304" y="112">0</text>
+      <path d="M304 125V221 M304 252V345" stroke="#425770" stroke-dasharray="4 4"/>
+      <text x="454" y="112">15</text>
+      <path d="M454 125V221 M454 252V345" stroke="#425770" stroke-dasharray="4 4"/>
+      <text x="604" y="112">30</text>
+      <path d="M604 125V221 M604 252V345" stroke="#425770" stroke-dasharray="4 4"/>
+      <text x="754" y="112">45</text>
+      <path d="M754 125V221 M754 252V345" stroke="#425770" stroke-dasharray="4 4"/>
+      <text x="904" y="112">60</text>
+      <path d="M904 125V221 M904 252V345" stroke="#425770" stroke-dasharray="4 4"/>
+    </g>
+    <g font-size="23" font-weight="600">
+      <text x="40" y="165">Opera GX</text>
+      <text x="40" y="290">VSync</text>
+    </g>
+    <g font-size="17" fill="#b6c6d9">
+      <text x="40" y="195">Tab priority · 25 s</text>
+      <text x="40" y="320">In-game · 34 s</text>
+    </g>
+    <text x="281" y="157" font-size="20" fill="#aec3df" text-anchor="end">Normal</text>
+    <rect x="304" y="138" width="450.3" height="24" rx="5" fill="#aec3df"/>
+    <text x="1000" y="158" font-size="25" font-weight="700" fill="#aec3df" text-anchor="end">45.03</text>
+    <text x="281" y="205" font-size="20" fill="#61dec4" text-anchor="end">Lower</text>
+    <rect x="304" y="186" width="535.7" height="24" rx="5" fill="#61dec4"/>
+    <text x="1000" y="206" font-size="25" font-weight="700" fill="#61dec4" text-anchor="end">53.57</text>
+    <text x="281" y="282" font-size="20" fill="#aec3df" text-anchor="end">On</text>
+    <rect x="304" y="263" width="497.2" height="24" rx="5" fill="#aec3df"/>
+    <text x="1000" y="283" font-size="25" font-weight="700" fill="#aec3df" text-anchor="end">49.72</text>
+    <text x="281" y="330" font-size="20" fill="#61dec4" text-anchor="end">Off</text>
+    <rect x="304" y="311" width="584.3" height="24" rx="5" fill="#61dec4"/>
+    <text x="1000" y="331" font-size="25" font-weight="700" fill="#61dec4" text-anchor="end">58.43</text>
+    <text x="40" y="400" font-size="18" fill="#c1cede">One run per setting. Samples overlap. Averages can hide brief drops and longer-term slowdowns.</text>
+  </g>
+</svg>
