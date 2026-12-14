@@ -16,4 +16,4 @@ xcuserdata/
 *.ini
 *.plist.disabled
 *.csv
-!docs/benchmark.csv
+!Benchmarks/cpu*.csv
