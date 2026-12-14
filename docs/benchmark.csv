@@ -1,0 +1,11 @@
+comparison,setting,segment,seconds,frame_delta,mean_fps
+Opera GX,normal,overall,24.850,1119,45.03
+Opera GX,lowered,overall,24.883,1333,53.57
+VSync,on,overall,34.033,1692,49.72
+VSync,on,opening,15.133,899,59.41
+VSync,on,effects,5.167,252,48.77
+VSync,on,ending,13.733,541,39.39
+VSync,off,overall,33.800,1975,58.43
+VSync,off,opening,15.250,908,59.54
+VSync,off,effects,5.203,292,56.12
+VSync,off,ending,13.347,775,58.07
