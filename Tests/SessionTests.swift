@@ -12,6 +12,7 @@ import Foundation
   var front = true
   var audio = false
   var frames = 0
+  var firstScan: Double?
   var index = 0
   var since = ProcessInfo.processInfo.systemUptime
   var stamp: Double = 0
@@ -33,6 +34,22 @@ import Foundation
         + "Contents/Frameworks/Opera Framework.framework/Versions/1.0/Helpers/Opera Helper (Renderer).app/Contents/MacOS/Opera Helper (Renderer)"
     )
     frames += 1
+    if frames == 1 {
+      firstScan = ProcessInfo.processInfo.systemUptime
+      return Frame(
+        time: 0, game: Sample(id: game, priority: 31, ticks: 0), candidates: [],
+        readProtection: { fatalError("empty scan read audio") })
+    }
+    if frames == 2 {
+      let dt = ProcessInfo.processInfo.systemUptime - firstScan!
+      precondition((4.5...7).contains(dt), "unexpected idle poll duration")
+      print("Empty foreground scan interval", dt)
+    }
+    if index == 11 {
+      return Frame(
+        time: Double(frames), game: Sample(id: game, priority: 31, ticks: 0),
+        candidates: [], readProtection: { [] })
+    }
     let tick = UInt64((Double(frames) / Sample.secondsPerTick).rounded())
     return Frame(
       time: Double(frames), game: Sample(id: game, priority: 31, ticks: tick * 4),
@@ -61,7 +78,7 @@ import Foundation
   }
   @objc func tick() {
     let now = ProcessInfo.processInfo.systemUptime
-    if now - since > 28 {
+    if now - since > 35 {
       log("FAIL timeout step \(index)")
       exit(9)
     }
@@ -105,6 +122,13 @@ import Foundation
       event(NSWorkspace.screensDidWakeNotification)
     case 9 where priority == 4:
       log("wake and fresh samples")
+      advance(11)
+    case 11 where priority == 31:
+      precondition(now - stamp < 2.7, "should restore before lease timeout")
+      log("renderer missing, restored")
+      advance(12)
+    case 12 where priority == 4:
+      log("fresh samples after renderer return")
       running = false
       advance(10)
       event(NSWorkspace.sessionDidBecomeActiveNotification)
@@ -169,6 +193,13 @@ import Foundation
       withExtendedLifetime((scenario, token, pipe, p)) { app.run() }
       return
     }
+    let normal = Menu.configuration(showHUD: false)
+    let measure = Menu.configuration(showHUD: true)
+    precondition(normal.activates && measure.activates)
+    precondition(normal.arguments.isEmpty && measure.arguments.isEmpty)
+    precondition(normal.environment.isEmpty && measure.environment == ["MTL_HUD_ENABLED": "1"])
+    precondition(Menu.configuration(showHUD: false).environment.isEmpty)
+    print("Default and one-time HUD configurations verified")
     let process = Process()
     process.executableURL = Bundle.main.executableURL
     process.arguments = ["--controller"]

@@ -12,6 +12,7 @@ final class Menu: NSObject {
   private var previousUpdate = -Double.infinity
   private weak var counted: Lease?
   private let launch = NSMenuItem()
+  private let measure = NSMenuItem()
   private var lastCaption = ""
   private var lastSymbol = ""
   private(set) var adjustments = 0
@@ -26,6 +27,11 @@ final class Menu: NSObject {
     launch.target = self
     launch.action = #selector(openGame)
     menu.addItem(launch)
+    measure.title = "開啟原版並顯示 FPS 與 GPU 耗時（本次）"
+    measure.toolTip = "只為這次開啟的遊戲顯示 Metal HUD，直到遊戲退出。量測可能略增負擔。"
+    measure.target = self
+    measure.action = #selector(openWithHUD)
+    menu.addItem(measure)
     let quit = NSMenuItem(title: "立即還原並退出", action: #selector(quitMode), keyEquivalent: "q")
     quit.target = self
     menu.addItem(quit)
@@ -69,12 +75,24 @@ final class Menu: NSObject {
       detail.title = explanation
       item.button?.toolTip = explanation
     }
-    let stats = "本次已介入 \(adjustments) 次，最多同時調整 1 個程序"
+    let stats = "本次背景排程已調整 \(adjustments) 次，最多同時調整 1 個程序"
     if count.title != stats { count.title = stats }
     launch.isHidden = gameOpen
+    measure.isHidden = gameOpen
   }
 
-  @objc private func openGame() {
+  static func configuration(showHUD: Bool) -> NSWorkspace.OpenConfiguration {
+    let config = NSWorkspace.OpenConfiguration()
+    config.activates = true
+    if showHUD { config.environment = ["MTL_HUD_ENABLED": "1"] }
+    return config
+  }
+
+  @objc private func openGame() { startGame(showHUD: false) }
+  @objc private func openWithHUD() { startGame(showHUD: true) }
+
+  private func startGame(showHUD: Bool) {
+    guard Game.running() == nil else { return }
     let path = URL(fileURLWithPath: Game.root, isDirectory: true)
     guard let bundle = Bundle(url: path), bundle.bundleIdentifier == Game.bundleID,
       bundle.executableURL?.path == Game.executable
@@ -82,8 +100,8 @@ final class Menu: NSObject {
       display("待命", "找不到原版遊戲，請由 Dock 開啟", gameOpen: false)
       return
     }
-    let config = NSWorkspace.OpenConfiguration()
-    config.activates = true
+    let config = Self.configuration(showHUD: showHUD)
+    display("啟動中", showHUD ? "本次顯示 Metal HUD，遊戲退出後關閉" : "保留原版遊戲設定")
     NSWorkspace.shared.openApplication(at: path, configuration: config) { [weak self] _, error in
       if error != nil {
         DispatchQueue.main.async {

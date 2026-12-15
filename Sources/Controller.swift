@@ -86,6 +86,11 @@ import Foundation
     case NSWorkspace.didLaunchApplicationNotification:
       if !isGame {
         if lease != nil && inputs.hasConflict() { pause() }
+        if lease == nil, session.attached != nil, let bundle = app?.bundleIdentifier,
+          Family.allowed.contains(where: { $0.id == bundle })
+        {
+          refresh(sample: true)
+        }
         return
       }
     default: return
@@ -97,7 +102,8 @@ import Foundation
     if timer?.timeInterval == seconds { return }
     timer?.invalidate()
     let next = Timer(
-      timeInterval: seconds, target: self, selector: #selector(poll),
+      fireAt: Date(timeIntervalSinceNow: seconds), interval: seconds, target: self,
+      selector: #selector(poll),
       userInfo: nil, repeats: true)
     next.tolerance = seconds * 0.08
     RunLoop.main.add(next, forMode: .common)
@@ -151,8 +157,8 @@ import Foundation
       return
     case .foreground: break
     }
-    schedule(1)
     guard sample, let id else {
+      schedule(1)
       if lease == nil { menu.display("觀察", "正在檢查 CPU 負載") }
       return
     }
@@ -169,6 +175,13 @@ import Foundation
       return
     }
     menu.updatePressure()
+    if lease == nil && frame.candidates.isEmpty {
+      policy.reset()
+      schedule(5)
+      menu.display("觀察", "沒有可調整的背景程序，每 5 秒檢查一次")
+      return
+    }
+    schedule(1)
     let decision = policy.evaluate(frame, current: lease?.request)
     if let lease {
       lease.checkReply()
